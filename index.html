@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antti’s Brain III • Echoes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#03070e;color:#eef6ff;font:14px Arial,sans-serif;overflow:hidden;--mint:#77f5db;--line:#ffffff20;--dim:#a4b3c9;--panel:rgba(9,17,30,.87)}
+canvas#space{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}#space:active{cursor:grabbing}
+button{color:inherit;background:transparent;border:none;cursor:pointer;font:inherit;transition:background .16s, color .16s;border-radius:8px;white-space:nowrap}button:hover{background:#ffffff12;color:white}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header,footer,.row,.mode,.tools,.brand,.split{display:flex;align-items:center;gap:12px}
+header,footer,.split{justify-content:space-between}
+header{position:fixed;inset:0 0 auto;padding:20px 3%;background:linear-gradient(#040913ed,transparent)}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:600}.brand svg{width:41px;height:41px;color:var(--mint)}.brand span{color:var(--mint);font-weight:400}
+.mode{position:absolute;left:50%;transform:translateX(-50%);background:#091321d9;border:1px solid var(--line);border-radius:11px;padding:4px;gap:3px}
+.mode button{padding:10px 17px;font-size:13px;font-weight:600;color:var(--dim)}.mode .active{color:#ebfffc;background:#203438;box-shadow:inset 0 0 0 1px #74e6ce28}
+button svg+span{margin-left:7px;vertical-align:middle}.tools{gap:7px}.tools button,.square{width:38px;height:38px;border:1px solid var(--line);background:#09132099;display:grid;place-items:center}
+.tools button:hover,.square:hover{background:#253143}.on{color:var(--mint)!important;border-color:#76dfcc77!important}
+small,.mono,kbd,.tag,.live{font:11px 'Cascadia Mono',Consolas,monospace;letter-spacing:1.35px;text-transform:uppercase;color:var(--dim)}.live{position:fixed;top:97px;left:3.4%;font-size:10px;display:flex;align-items:center;gap:9px}.live i,.dot{display:inline-block;background:currentColor;width:6px;height:6px;border-radius:100%;box-shadow:0 0 10px currentColor}.live i{color:var(--mint)}.live b{font-weight:400;color:#dbe9fa}
+#view{position:fixed;top:88px;right:3%;font-size:12px;color:var(--dim);padding:7px}#view svg{width:15px}
+#dock{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);width:min(94%,1060px);background:linear-gradient(115deg,#101d2def,#09111fee);border:1px solid #9dbddd30;box-shadow:0 12px 50px #0006,inset 0 1px #ffffff08;border-radius:17px;backdrop-filter:blur(16px)}
+.grid{display:grid;grid-template-columns:1.03fr 1.18fr 1fr;padding:20px 0}.part{padding:0 24px;min-width:0}.part+.part{border-left:1px solid var(--line)}
+.part>.split:first-child{height:20px;margin-bottom:12px}strong{font-weight:500}.tag{color:var(--mint)}.tag .dot{margin-right:8px}
+input[type=range]{accent-color:var(--mint);width:100%;margin:0;height:18px;cursor:pointer}
+output{font:13px Consolas,monospace;color:#c7e0f6}
+.primary{font-weight:600;background:var(--mint);color:#082122;border-radius:8px;flex:1;padding:11px 15px;display:flex;align-items:center;justify-content:center;gap:9px}.primary:hover{color:#031413;background:#a0ffe9}.primary kbd{color:#194540;border-color:#0d554b50}
+.push{margin-top:11px;gap:8px}#scope{width:100%;height:52px;display:block}.note{font-size:12px;color:var(--dim);line-height:1.5}.part .note{margin-top:7px}
+#write{color:var(--mint);font-size:12px}.switch{width:28px;height:16px;display:inline-block;background:#344050;border-radius:10px;vertical-align:middle;margin-left:6px}.switch:after{content:'';display:block;width:12px;height:12px;border-radius:50%;background:#c9d6e6;margin:2px}.on .switch{background:#23665a}.on .switch:after{background:var(--mint);transform:translateX(12px)}
+.text{color:#c6d9ea;font-size:12px;padding:7px 4px}.border{border:1px solid var(--line);padding:8px 11px;font-size:12px}
+footer{position:fixed;bottom:0;width:100%;padding:0 3% 15px;justify-content:center;color:#97a9be;font-size:12px;gap:23px}
+kbd{border:1px solid #b5cbe33b;border-radius:4px;letter-spacing:.5px;padding:3px 6px;font-size:10px;color:#c4cfdf;margin-right:3px}
+dialog{background:#0d1828;color:#edf6ff;border:1px solid #314256;border-radius:18px;padding:26px;width:min(480px,94%);max-height:88dvh;line-height:1.5}dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}h2{font-size:23px;margin:0}p{color:#bdd0e6}dialog .split{margin:8px 0}#hunt{padding:19px 24px}.answers{margin-top:14px;display:flex;gap:10px}.answers button{flex:1;padding:10px;border:1px solid #ffffff25}.answers button:disabled{opacity:.55;cursor:default}
+#toast{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:#0a1a28e8;border:1px solid #a8d7f438;padding:9px 15px;border-radius:30px;font-size:13px;pointer-events:none}
+[hidden],body.hide .hud{display:none!important}
+@media(max-width:850px){.part{padding:0 14px}.brand{font-size:17px;gap:6px}.tools{gap:4px}.mode button{padding:8px}.part .note{font-size:11px}.primary kbd,footer span:nth-child(4),footer span:last-child{display:none}.tools button{width:34px;height:34px}.border{padding:7px}.row{gap:6px}}
+@media(max-width:700px){header{padding:10px 12px}.mode{top:60px}.live,#view{top:107px;font-size:9px}.live{gap:5px}#view{top:99px}.grid{grid-template-columns:1fr 1fr;padding:13px 0}.part:nth-child(2){display:none}.part{padding:0 10px}.part>.split:first-child{margin-bottom:5px}small,.tag{font-size:9px;letter-spacing:.8px}.part .split{gap:3px}.text,.border,#write{font-size:11px}.primary{padding:9px 6px;font-size:12px}#dock{bottom:14px}footer{display:none}.brand svg{width:30px}.tools button{width:30px;height:32px}.tools button svg{width:16px}#toast{top:19%;white-space:nowrap}#hunt{padding:12px}.answers{gap:4px}.answers button{padding:8px 3px;font-size:12px}.part .note{display:none}}
+@media(max-height:570px){header{padding-top:6px}.live,#view,footer{display:none}#dock{bottom:6px}.grid{padding:7px 0}.part .note{display:none}.part>.split:first-child{margin-bottom:4px}.push{margin-top:3px}}
+@media(min-width:701px) and (max-width:980px){.part{padding:0 10px}.push{gap:2px}.text,.border{font-size:11px;padding:7px 4px}footer{gap:9px}.brand{font-size:17px}.tools{gap:3px}}
+@media(max-height:570px){#hunt{padding:6px 12px}.answers{margin-top:4px}.answers button{padding:4px}}
+</style>
+<canvas id="space" aria-label="Three communicating wave rings. Select a moon to send a pulse."></canvas>
+<header class="hud">
+<div class="brand"><svg viewBox="0 0 40 40"><g transform="rotate(-32 20 20)"><ellipse cx="20" cy="20" rx="19" ry="10"/><ellipse cx="20" cy="20" rx="19" ry="10" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="19" ry="10" transform="rotate(120 20 20)"/></g><circle cx="20" cy="20" r="2" fill="currentColor"/></svg><div>Antti’s Brain <span>III</span></div></div>
+<nav class="mode"><button id="free" class="active">Free flight</button><button id="game">Echo hunt</button></nav>
+<div class="tools"><button id="sound" title="Sound"></button><button id="pause" title="Pause"></button><button id="help" title="Field guide">?</button><button id="full" title="Full screen"></button></div>
+</header>
+<div class="live hud"><i></i><b id="status">Field live</b><span id="time"></span></div>
+<button id="view" class="hud" title="Home camera (R)"></button>
+<main id="dock" class="hud">
+<div id="lab" class="grid">
+<section class="part"><div class="split"><small>Transmitter</small><span class="tag" id="target"></span></div>
+<label class="split" for="power"><span>Pulse strength</span><output id="gain"></output></label>
+<input id="power" type="range" min="0.1" max="1.5" step=".05" value="1">
+<div class="row push"><button id="fire" class="primary"></button><button class="square" title="Automatic pulses" id="auto"></button></div></section>
+<section class="part"><div class="split"><small>Receiver traces</small><output id="read"></output></div><canvas id="scope"></canvas><div class="split note"><span>Slow trace · selected</span><output id="memory"></output></div></section>
+<section class="part"><div class="split"><small>Field controls</small><button id="write" class="on">Write<i class="switch"></i></button></div>
+<label class="split" for="curve"><span>Curvature κ</span><output id="kv"></output></label><input id="curve" type="range" min="0" max="30" value="10">
+<div class="split push"><button class="border" id="probe">Probe all</button><button class="text" id="erase">Reset field</button><button class="square" id="stats" title="Benchmark"></button></div></section>
+</div>
+<section id="hunt" hidden><div class="split"><small id="round"></small><b id="score"></b><button id="again" class="border">New game</button></div>
+<div class="split" style="margin-top:9px"><strong id="question"></strong><button class="border" id="next" hidden>Next round →</button></div>
+<div class="row" style="margin-top:10px"><label for="channel">Replay trace</label><select style="padding:5px;background:#102234;color:#a6f6ed;border:1px solid #335266;border-radius:6px" id="channel"><option value="both">Both · 108–207</option><option value="turn">Turn only · 108–207</option><option value="late">Turn only · 180–279</option><option value="inertia">Inertia only · 108–207</option><option value="neither">Neither · 108–207</option></select></div>
+<div class="answers"></div></section>
+</main>
+<footer class="hud"><span><kbd>W A S D</kbd> Fly</span><span><kbd>Q E</kbd> Rise / dive</span><span>Drag to look</span><span><kbd>1 2 3</kbd> Select moon</span><span><kbd>R</kbd> Home</span><span><kbd>H</kbd> Hide HUD</span></footer>
+<div id="toast" hidden></div>
+<dialog id="modal"><div class="split"><h2 id="heading"></h2><button class="square" id="close" aria-label="Close">✕</button></div><div id="copy"></div></dialog>
+<script>
+// Three two-component covariant wave rings and a triangle of reciprocal strings.
+const Field=(()=>{
+ const N=128,L=50,B=3*N,M=B+3*L,TAU=2*Math.PI,dt=.48
+ const start=j=>N*j,end=j=>N*((j+1)%3)+64
+ function blank(){
+   const arr=()=>new Float64Array(M)
+   return {x:arr(),y:arr(),u:arr(),v:arr(),a:arr(),b:arr(),m:arr(),c:arr(),s:arr(),time:0}
+ }
+ function pulse(f,j,gain=1,dir=0){
+   // A narrow modulated velocity kick splits into two counter-propagating packets.
+   for(let p=-13;p<=13;p++){
+     const i=N*j+(N+dir+p)%N
+     f.u[i]+=gain*Math.exp(-p*p/30)*Math.cos(.87*p)
+   }
+ }
+ function update(f,k,mode){
+   for(let i=0;i<B;i++){
+     let h=k*(1-(mode==='inertia'||mode==='neither'?0:.63)*f.m[i]),a=TAU*2*h/(1+h)/N
+     f.c[i]=Math.cos(a);f.s[i]=Math.sin(a)
+   }
+ }
+ function step(f,k=1/3,write=true,mode="both"){
+   const {x,y,u,v,a,b,m,c,s}=f
+   if(f.time%4===0)update(f,k,mode)
+   a.fill(0);b.fill(0)
+   for(let i=0;i<B;i++){
+     let j=(i+1)%N?i+1:i+1-N
+     let dx=x[j]-c[i]*x[i]+s[i]*y[i],dy=y[j]-s[i]*x[i]-c[i]*y[i]
+     a[j]-=dx;b[j]-=dy;a[i]+=c[i]*dx+s[i]*dy;b[i]+=-s[i]*dx+c[i]*dy
+   }
+   for(let r=0;r<3;r++){
+     let i=start(r)
+     for(let l=0;l<=L;l++){
+       let j=l===L?end(r):B+r*L+l
+       let dx=.64*(x[j]-x[i]),dy=.64*(y[j]-y[i])
+       a[i]+=dx;a[j]-=dx;b[i]+=dy;b[j]-=dy;i=j
+     }
+   }
+   for(let i=0;i<M;i++){
+     let inv=dt/(1+(mode==='turn'||mode==='neither'?0:.85)*m[i])
+     u[i]=.996*u[i]+inv*(a[i]-.006*x[i])
+     v[i]=.996*v[i]+inv*(b[i]-.006*y[i])
+     x[i]+=dt*u[i];y[i]+=dt*v[i]
+     let e=u[i]*u[i]+v[i]*v[i]
+     m[i]+=(write ? .85*e*(1-m[i])/(1+e):0)-.00042*m[i]
+   }
+   f.time++
+ }
+ function clearWaves(f){for(let z of [f.x,f.y,f.u,f.v])z.fill(0);f.time=0}
+ function mean(f,r){
+   let a=0
+   for(let i=N*r;i<N*(r+1);i++)a+=f.m[i]
+   return a/N
+ }
+ function level(f,r){
+   const i=N*r+N/2
+   return Math.hypot(f.x[i],f.y[i])
+ }
+ function imprint(source,strength=1,offset=0,ticks=220,write=true,k=1/3){
+   let f=blank();pulse(f,source,strength,offset)
+   for(let i=0;i<ticks;i++)step(f,k,write)
+   clearWaves(f)
+   return f
+ }
+ function probe(f){for(let r=0;r<3;r++)pulse(f,r,.15)}
+ function read(f,k=1/3,onFrame,mode="both"){
+   let score=[0,0,0]
+   probe(f)
+   for(let t=0;t<208;t++){
+     step(f,k,false,mode)
+     if(t>=108)for(let r=0;r<3;r++)score[r]+=level(f,r)**2
+     if(onFrame)onFrame(f)
+   }
+   return score
+ }
+ function choice(score){return score.indexOf(Math.max(...score))}
+ return {N,L,M,B,blank,step,mean,pulse,level,clearWaves,imprint,probe,read,choice,start,end}
+})()
+if(typeof module!=='undefined')module.exports=Field
+
+function trials(F,count=30,seed=81491){
+ let rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ let stats={retained:0,erased:0,noWrite:0,rotated:0,turn:0,inertia:0,neither:0,direct:0,total:3*count}
+ for(let i=0;i<count;i++){
+   let a=.25+rand(), off=Math.floor(rand()*25)-12,t=140+Math.floor(rand()*160)
+   for(let j=0;j<3;j++){
+     let f=F.imprint(j,a,off,t),copy=f.m.slice()
+     const hit=f=>Number(F.choice(F.read(f))===j)
+     stats.direct+=Number(F.choice([0,1,2].map(r=>F.mean(f,r)))===j)
+     stats.retained+=hit(f)
+     for(let mode of ['turn','inertia','neither']){
+       let clone=F.blank();clone.m.set(copy)
+       stats[mode]+=Number(F.choice(F.read(clone,1/3,null,mode))===j)
+     }
+     let rotated=F.blank()
+     for(let p=0;p<F.M;p++){
+       let size=p<F.B?F.N:F.L,base=p<F.B?0:F.B
+       rotated.m[base+(p-base+size)%(size*3)]=copy[p]
+     }
+     stats.rotated+=hit(rotated)
+     F.clearWaves(f);f.m.fill(0);stats.erased+=hit(f)
+     stats.noWrite+=hit(F.imprint(j,a,off,t,false))
+   }
+ }
+ return stats
+}
+if(typeof module!=='undefined')module.exports=trials
+
+// BROWSER
+const $=id=>document.getElementById(id), C=$('space'),g=C.getContext('2d'),S=$('scope'),sc=S.getContext('2d')
+const {sin,cos,PI,abs,hypot,min,max}=Math,T=2*PI,names=['Aura','Kaiku','Sumu'],colors=['#ffad69','#61f8e1','#bb96ff'],ids=[0,1,2]
+let f=Field.blank(),selected=1,auto=true,paused=false,write=true,hunt=false,secret,round,wins,saved,done=false,probe=-1,score,clock=0,traces=[],audio,sound=false
+let W,H,F,Y,cam,yaw,pitch,keys={},hits=[],drag,seed=917
+const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+function home(){cam=[0,0,10];yaw=pitch=0}
+home()
+function resize(){
+ let d=min(devicePixelRatio,2);W=C.clientWidth;H=C.clientHeight
+ C.width=W*d;C.height=H*d;g.scale(d,d);S.width=640;S.height=120
+}
+onresize=resize;resize()
+function project([x,y,z],sky=false){
+ if(!sky){x-=cam[0];y-=cam[1];z-=cam[2]}
+ let h=x*cos(yaw)+z*sin(yaw),d=x*sin(yaw)-z*cos(yaw),v=y*cos(pitch)-d*sin(pitch),depth=d*cos(pitch)+y*sin(pitch)
+ return depth<.08?null:[W/2+h*F/depth,Y-v*F/depth,F/depth]
+}
+function dot(x,y,r,color){
+ g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,T);g.fill()
+}
+function glow(x,y,r,color){
+ let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,color.slice(0,7)+'00')
+ g.fillStyle=a;g.fillRect(x-r,y-r,2*r,2*r)
+}
+function path(points,col,width=1){
+ g.strokeStyle=col;g.lineWidth=width;g.beginPath();let move=true
+ for(let p of points){if(!p){move=true;continue}if(move)g.moveTo(p[0],p[1]);else g.lineTo(p[0],p[1]);move=false}
+ g.stroke()
+}
+const stars=Array.from({length:5500},(_,i)=>{
+ let a=T*rand(),b=i<3000?Math.asin(2*rand()-1):.26*sin(a*2)+(rand()+rand()-1)*.31
+ return [[cos(b)*sin(a),sin(b),-cos(b)*cos(a)],.32+rand()**7*1.25,rand()]
+})
+function sky(){
+ g.fillStyle='#030813';g.fillRect(0,0,W,H)
+ for(let j=0;j<20;j++){
+ let a=T*j/20,p=project([sin(a),.24*sin(2*a),-cos(a)],true)
+ if(p)glow(p[0],p[1],W*.44,j%2?'#344b812e':'#33487333')
+ }
+ for(let [v,r,l] of stars){
+ let p=project(v,true);if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue
+ let [x,y]=p;g.globalAlpha=.24+.72*l
+ if(r>1.45){glow(x,y,10,'#78caff99');g.fillStyle='#b9daff';g.fillRect(x-4,y,8,.6);g.fillRect(x,y-4,.6,8)}
+ dot(x,y,r,'#d7eaff')
+ }
+ g.globalAlpha=1
+}
+const centers=[[-4.55,.47,-1],[0,0,1.35],[4.55,-.35,-1]]
+function ring(r,i,w=0){
+ let j=r*128+i%128,a=T*i/128,[x,y,z]=centers[r],tilt=[.34,-.24,.37][r],m=hunt&&!done?0:f.m[j]
+ let radius=1.74+w*.018+.11*m+.32*Math.tanh(f.x[j]),u=radius*cos(a),v=.45*radius*sin(a)+.32*Math.tanh(f.y[j])+.037*sin(5*a+w*.4)*w
+ return [x+cos(tilt)*u-sin(tilt)*v,y+sin(tilt)*u+cos(tilt)*v,z+.89*radius*sin(a)]
+}
+function strings(r){
+ let a=ring(r,0),b=ring((r+1)%3,64),c=colors[r]
+ for(let w=-5;w<=5;w++){
+ let points=[]
+ for(let i=0;i<=51;i++){
+ let t=i/51,j=i===0?Field.start(r):i===51?Field.end(r):Field.B+r*50+i-1
+ let [x,y,z]=a.map((v,k)=>v*(1-t)+b[k]*t),h=sin(PI*t)
+ let p=project([x+(r===2?2.45*sin(T*t):0),y+h*((r===2?2.01:-.64)+.052*w*cos(4*t))+.45*Math.tanh(f.x[j]),z+h*(w*.08-1)+.45*Math.tanh(f.y[j])])
+ points.push(p)
+ if(!w&&p){let e=min(1,5*hypot(f.x[j],f.y[j]));dot(p[0],p[1],.8+3*e,c);if(e>.12)glow(p[0],p[1],min(16,p[2]*.16)*e,c+'99')}
+ }
+ path(points,c+(w?'39':'ba'),w?.7:1.3)
+ }
+}
+function orb(r,p){
+ let [x,y,d]=p,R=d*.94,c=colors[r],m=hunt&&!done?0:Field.mean(f,r)
+ if(R>W*1.6)return
+ g.save();g.translate(x,y);g.scale(R,R)
+ glow(0,0,2.1,c+'48')
+ let grad=g.createRadialGradient(-.2,-.25,.04,0,0,1)
+ ;[ [0,c+'bb'],[.33,c+'57'],[.71,'#071021'],[.88,c+'55'],[.97,c+'dc'],[1,'#ffffff'] ].forEach(([t,v])=>grad.addColorStop(t,v))
+ dot(0,0,1,'#060d1b');dot(0,0,1,grad);g.clip()
+ g.globalCompositeOperation='lighter'
+ for(let i=0;i<56;i++){
+ let pts=[],a=i/56*T+clock*.002
+ for(let l=0;l<=90;l++){
+ let t=l/90*T,u=.97*cos(t),v=sin(t)*(.48+.21*cos(a*3))+.18*sin(3*t+a)+.09*sin(7*t+2*a)+.21*cos(a)
+ pts.push([u*cos(.55)-v*sin(.55),u*sin(.55)+v*cos(.55)])
+ }
+ path(pts,c+'24',.005)
+ }
+ for(let i=0;i<128;i++){
+ let a=i*2.4+clock*.001,b=.96*Math.sqrt(i/128),e=min(1,hypot(f.x[128*r+i],f.y[128*r+i])*3)
+ dot(b*cos(a),b*sin(a),.006+.022*e,c+'c0')
+ }
+ glow(0,0,.26+.46*m+.4*min(1,Field.level(f,r)),c+'fa')
+ glow(-.46,-.68,.37,'#ffffff91');glow(.55,.54,.36,c+'88')
+ g.restore()
+}
+function moon(r){
+ let p=project(centers[r]),c=colors[r]
+ for(let front of [false,true]){
+ if(front&&p)orb(r,p)
+ for(let w=-5;w<=5;w++){
+ let pts=[]
+ for(let i=0;i<=128;i++){
+ let v=ring(r,i,w),j=r*128+i%128,q=project(v)
+ if(!q||(hypot(...v.map((x,k)=>x-cam[k]))<hypot(...centers[r].map((x,k)=>x-cam[k])))!==front){pts.push(null);continue}
+ pts.push(q)
+ if(w===0){
+ let e=min(1,hypot(f.x[j],f.y[j])*3),m=hunt&&!done?0:f.m[j],s=min(3,q[2]/88)
+ glow(q[0],q[1],s*(7+e*11+m*4),c+(e>.12?'60':'28'))
+ dot(q[0],q[1],s*(.95+e*3+m),e>.25?'white':c)
+ }
+ }
+ path(pts,c+(w?'65':'ee'),w?.72:1.65)
+ }
+ }
+ if(p&&p[2]<W*.32)hits.push([r,...p])
+}
+function draw(){
+ let top=$('dock').getBoundingClientRect().top||H*.84
+ F=min(W*.815,max(170,top-85)*1.95);Y=(top+(W<700?94:60))*.5
+ sky();hits=[]
+ ids.forEach(strings)
+ ;[...ids].sort((a,b)=>(project(centers[a])?.[2]||0)-(project(centers[b])?.[2]||0)).forEach(moon)
+ for(let [r,x,y,d] of hits){
+ y+=1.46*d+14;let c=colors[r]
+ g.textAlign='center';g.font='bold '+(W<700?11:13)+'px monospace'
+ g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=c
+ g.fillText((!hunt&&selected===r?'◆ ':'')+(r+1)+'  '+names[r].toUpperCase(),x,y)
+ g.shadowBlur=0
+ }
+ sc.clearRect(0,0,640,120)
+ for(let r of ids){
+ sc.beginPath();sc.strokeStyle=colors[r];sc.lineWidth=2
+ traces.forEach((v,i)=>sc.lineTo(640-2*(traces.length-i),35+r*40-32*Math.tanh(v[r]*6)))
+ sc.stroke()
+ }
+ $('memory').textContent=(Field.mean(f,selected)*100).toFixed(1)+'%'
+ $('read').textContent=Field.level(f,selected).toFixed(4)
+ $('time').textContent=' / '+(clock/100).toFixed(1)+' s'
+}
+const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+$('view').innerHTML=svg('M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14')+'<span>Home view</span>'
+$('fire').innerHTML=svg('M1 12H6L10 3L14 21L18 12H23')+' Send pulse'
+$('auto').innerHTML=svg('M19 8A8 8 0 1 0 20 15 M19 3V8H14')
+$('stats').innerHTML=svg('M5 19V12 M12 19V4 M19 19V8')
+$('full').innerHTML=svg('M8 3H3V8 M16 3H21V8 M8 21H3V16 M16 21H21V16')
+$('view').onclick=home
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+let timer
+function toast(t){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=t;timer=setTimeout(()=>$('toast').hidden=true,3200)}
+function tone(r){
+ if(!sound)return
+ let o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime
+ o.frequency.value=[220,330,440][r];o.connect(a).connect(audio.destination)
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.08,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.start();o.stop(t+1.6)
+}
+function ui(){
+ $('target').textContent=names[selected];$('target').style.color=colors[selected]
+ $('status').textContent=paused?'Paused':probe>=0?'Reading echoes':hunt?'Echo hunt':'Field live'
+ $('pause').innerHTML=svg(paused?'M6 4L20 12L6 20Z':'M8 5V19 M16 5V19')
+ $('pause').title=paused?'Resume':'Pause'
+ $('sound').innerHTML=svg('M3 9H7L12 5V19L7 15H3Z '+(sound?'M16 8Q20 12 16 16 M19 5Q25 12 19 19':'M16 10L21 15 M16 15L21 10'))
+ for(let [id,on] of [['auto',auto],['write',write],['sound',sound]]){
+ $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on)}
+ $('lab').hidden=hunt;$('hunt').hidden=!hunt
+ $('free').classList.toggle('active',!hunt);$('game').classList.toggle('active',hunt)
+ $('gain').textContent=(+$('power').value).toFixed(2)
+ $('kv').textContent=$('curve').value==10?'1/3':(+$('curve').value/30).toFixed(3)
+ $('curve').disabled=$('write').disabled=probe>=0
+}
+$('power').oninput=$('curve').oninput=ui
+$('sound').onclick=()=>{audio??=new AudioContext();audio.resume();sound=!sound;tone(selected);ui()}
+$('pause').onclick=()=>{paused=!paused;ui()}
+$('write').onclick=()=>{write=!write;ui()}
+$('auto').onclick=()=>{auto=!auto;ui();toast(auto?'Automatic pulses on':'Automatic pulses off')}
+function fire(r){
+ if(hunt)return
+ selected=r;auto=paused=false;probe=-1;Field.pulse(f,r,+$('power').value);tone(r);ui()
+}
+$('fire').onclick=()=>fire(selected)
+$('erase').onclick=()=>{f=Field.blank();traces=[];auto=false;probe=-1;ui();toast('Waves and slow traces cleared')}
+function begin(){
+ Field.clearWaves(f);Field.probe(f);auto=paused=false;probe=0;score=[0,0,0];traces=[];ids.forEach(tone);ui()
+}
+$('probe').onclick=begin
+const answers=ids.map(r=>{
+ let b=document.createElement('button');document.querySelector('.answers').append(b)
+ b.style.color=colors[r];b.onclick=()=>guess(r);return b
+})
+let original,windowStart=108,channel="both"
+function play(){
+ round++;done=false
+ secret=Math.floor(Math.random()*3)
+ f=Field.imprint(secret,.25+Math.random(),Math.floor(Math.random()*25)-12,140+Math.floor(Math.random()*160))
+ original=f.m.slice();replay()
+}
+$('channel').onchange=replay
+function replay(){
+ f=Field.blank();f.m.set(original)
+ windowStart=$('channel').value==='late'?180:108;channel=windowStart===180?'turn':$('channel').value
+ $('channel').disabled=false
+ $('round').textContent='Round '+round+' / 5';$('score').textContent=wins+' correct'
+ $('question').textContent='Waves erased. Probing all three moons…';$('next').hidden=true
+ answers.forEach((b,r)=>{b.disabled=true;b.textContent=names[r];b.style.background=''})
+ begin()
+}
+function game(){
+ if(!hunt)saved={f,auto,paused,probe,score,traces,clock}
+ hunt=true;wins=round=0;home();play()
+}
+$('game').onclick=$('again').onclick=game
+$('free').onclick=()=>{
+ if(!hunt)return
+ hunt=false;({f,auto,paused,probe,score,traces,clock}=saved);ui()
+}
+function guess(r){
+ if(!hunt||done||probe>=0)return
+ done=true;$('channel').disabled=true;wins+=Number(r===secret)
+ $('score').textContent=wins+' / '+round+' correct'
+ $('question').textContent=(secret===r?'Yes! ':'It was ')+names[secret]+(max(...score)===min(...score)?'. All three echoes tied.':'. Strongest echo came from '+names[Field.choice(score)]+'.')
+ answers.forEach((b,i)=>{b.disabled=true;if(i===secret)b.style.background='#45867580'})
+ $('next').hidden=false;$('next').textContent=round===5?'Play again':'Next round →'
+}
+$('next').onclick=()=>round===5?game():play()
+function tick(){
+ if(hunt&&probe<0)return
+ if(auto&&probe<0&&clock%260===0){let r=(1+clock/260)%3;Field.pulse(f,r,+$('power').value);tone(r)}
+ Field.step(f,hunt?1/3:$('curve').value/30,probe<0&&write,hunt?channel:"both")
+ clock++;traces.push(ids.map(r=>Field.level(f,r)));if(traces.length>320)traces.shift()
+ if(probe<0)return
+ if(probe>=(hunt?windowStart:108))for(let r of ids)score[r]+=Field.level(f,r)**2
+ if(++probe===(hunt?windowStart:108)+100){
+ probe=-1;ui()
+ if(hunt){
+ $('question').textContent='Which moon received the original pulse? Compare echo scores.'
+ answers.forEach((b,r)=>{b.disabled=false;b.textContent=names[r]+' · '+score[r].toFixed(5)})
+ }else toast(ids.map(r=>names[r]+' '+score[r].toFixed(4)).join('  ·  '))
+ }
+}
+function modal(title,html){
+ $('heading').textContent=title;$('copy').innerHTML=html;$('modal').showModal()
+}
+$('close').onclick=()=>$('modal').close()
+$('help').onclick=()=>modal('Field guide',`<p>Click a moon to strike it. Keys 1–3 select, Space strikes. The circular arrow cycles automatic pulses. Drag to turn, scroll to fly, Shift boosts. H hides or restores controls. Double-click empty space to return home.</p>
+<p>The ribbons show waves. Every moving site leaves a fading trace when Write is on. That trace changes local inertia and how the wave turns. κ controls the turn. Probe all clears fast waves and sends three equal kicks with writing off for 208 ticks. The scores sum squared receiver amplitudes over the last 100 ticks.</p>
+<p>Echo hunt hides a single earlier strike. Pick the moon you think was struck. Before guessing, replay the identical trace with different couplings. Try Turn only early and late. Watch the strongest echo change. The bar chart runs 90 controlled tests. Sound plays launch tones.</p>
+<button class="border" id="rotate">Rotate slow traces once</button> <button class="border" id="test">Run benchmark</button>`)
+$('copy').onclick=e=>{
+ if(e.target.id==='test')benchmark()
+ if(e.target.id==='rotate'){
+ if(hunt){toast('Switch to Free flight first');$('modal').close();return}
+ let old=f.m.slice()
+ for(let p=0;p<Field.M;p++){
+ let size=p<Field.B?Field.N:Field.L,base=p<Field.B?0:Field.B
+ f.m[base+(p-base+size)%(size*3)]=old[p]
+ }
+ $('modal').close();begin()
+ }
+}
+function benchmark(){
+ modal('Memory test','<p>Running 90 matched trials…</p>')
+ setTimeout(()=>{
+ let b=trials(Field)
+ $('copy').innerHTML='<p>Correct source identifications out of 90. Three possible sources give 30 at chance on average.</p>'+Object.entries({retained:'Turn and inertia',turn:'Turn only',inertia:'Inertia only',neither:'Neither',erased:'Both erased',noWrite:'Writing disabled',rotated:'Trace moved one moon',direct:'Read trace directly'}).map(([k,v])=>'<div class="split">'+v+'<output>'+b[k]+'</output></div>').join('')+'<p>Moving the trace moves the evidence. Directly reading the mean trace works best. This is designed memory in a reduced wave model.</p>'
+ },60)
+}
+$('stats').onclick=benchmark
+function move(dt,forward=0){
+ let key=k=>+!!keys[k],s=dt*(keys.ShiftLeft?8:3),u=s*(key('KeyD')-key('KeyA')),v=s*(key('KeyW')-key('KeyS'))+forward
+ cam[0]+=cos(yaw)*u+sin(yaw)*cos(pitch)*v;cam[2]+=sin(yaw)*u-cos(yaw)*cos(pitch)*v;cam[1]+=s*(key('KeyQ')-key('KeyE'))+sin(pitch)*v
+}
+onkeydown=e=>{
+ if($('modal').open||e.ctrlKey||e.altKey||e.metaKey)return
+ keys[e.code]=true
+ if(e.repeat)return
+ if(e.code==='KeyR')home()
+ if(e.code==='KeyH')document.body.classList.toggle('hide')
+ if('123'.includes(e.key)){let r=Number(e.key)-1;if(hunt)guess(r);else{selected=r;ui()}}
+ if(e.code==='Space'&&!hunt){e.preventDefault();fire(selected)}
+}
+onkeyup=e=>keys[e.code]=false;onblur=()=>{keys={};drag=null}
+C.onwheel=e=>move(0,-Math.sign(e.deltaY)*.45)
+C.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];C.setPointerCapture(e.pointerId)}
+C.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.005;pitch=min(1.54,max(-1.54,drag[3]+(e.clientY-drag[1])*.005))}}
+C.onpointerup=e=>{
+ if(drag&&hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
+ let hit=hits.slice().reverse().find(([r,x,y,d])=>hypot(e.clientX-x,e.clientY-y)<d*1.35)
+ if(hit)hunt?guess(hit[0]):fire(hit[0])
+ }
+ drag=null
+}
+C.onpointercancel=()=>drag=null;C.ondblclick=home
+ui();for(let i=0;i<78;i++)tick()
+let last=performance.now(),acc=0
+function frame(t){
+ let dt=min(.08,(t-last)/1000);last=t
+ if(!$('modal').open){
+ move(dt)
+ if(!paused){acc+=dt*100;while(acc>=1){tick();acc--}}
+ draw()
+ }
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+
+</script>
+</html>
