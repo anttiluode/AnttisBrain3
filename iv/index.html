@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antti’s Brain IV · The listening loop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060c16;color:#eff5ff;font:15px/1.5 system-ui,sans-serif;--a:#78f3d4;--b:#ffb579;--dim:#a3b4c9;--line:#253347}
+main,header{width:min(1200px,94%);margin:auto}header,.row,nav,.split,button{display:flex;align-items:center;gap:12px}header,.split{justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--line)}.brand{font-weight:650;font-size:21px;letter-spacing:-.7px}.brand svg{color:var(--a);width:38px}em{color:var(--a);font-style:normal}
+a{color:var(--dim);text-decoration:none;font-size:13px}a:hover{color:white}
+button,select{background:#121f30;border:1px solid #293a4f;color:inherit;font:inherit;font-weight:550;cursor:pointer;border-radius:9px;padding:10px 15px;justify-content:center}
+button:hover,select:hover{border-color:var(--a)}button:active{transform:translateY(1px)}.primary{background:var(--a);color:#08241f;border:none}.on{color:var(--a);background:#143338;border-color:#376460}
+.intro{margin:25px 0 21px}h1{font-size:clamp(28px,3vw,42px);line-height:1.14;letter-spacing:-1.6px;margin:0 0 7px;font-weight:580}p{margin:0;color:var(--dim)}
+.deck{display:grid;grid-template-columns:1.52fr 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0b1421}
+.stage{display:flex;flex-direction:column;justify-content:space-between;position:relative;background:radial-gradient(ellipse at center,#0f2433,#07101c 71%);min-width:0}
+#loop{width:100%;position:absolute;inset:0;height:100%}.overlay{z-index:1;margin:20px;pointer-events:none}.overlay *{pointer-events:auto}
+small,.mono,output{font:12px/1.45 ui-monospace,Consolas,monospace;letter-spacing:1px;color:var(--dim)}small{text-transform:uppercase;font-size:11px;letter-spacing:1.6px}
+aside{border-left:1px solid var(--line);padding:24px;min-width:0}section+section{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}.bar{display:flex;gap:8px;margin-top:12px}.bar>*{flex:1}
+#scope{width:100%;height:100px;display:block;margin:10px 0}#result{font-weight:550;font-size:21px;letter-spacing:-.5px}#msg{font-size:13px;min-height:40px}#stamp{color:var(--a)}.overlay button,select{font-size:13px;padding:7px 10px}.overlay button{background:#0b1725}
+input{width:100%;accent-color:var(--a);cursor:pointer}#tick{color:var(--a)}#play{min-width:78px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 24px}.card{border:1px solid var(--line);padding:17px 20px;border-radius:13px;background:#0b1421}.num{font-size:25px;font-weight:550;letter-spacing:-1px;margin:4px 0}.card p,aside p{font-size:13px}.num span{font-size:13px;color:var(--dim);letter-spacing:0}
+dialog{background:#0b1524;color:inherit;max-width:min(94vw,600px);padding:25px;border:1px solid #394f63;border-radius:15px}dialog::backdrop{background:#000a}dialog p{margin:13px 0}h2{font-size:21px;margin:0}#matrix{white-space:pre;letter-spacing:0;font:14px/1.55 monospace;color:var(--a)}button:focus-visible{outline:2px solid white}#label{font-size:13px}
+@media(max-width:850px){.deck{grid-template-columns:1fr}.stage{height:clamp(355px,82vw,530px)}aside{border-left:0;border-top:1px solid var(--line);padding:17px}.intro{align-items:flex-start;flex-direction:column}.intro p{font-size:14px}.cards{grid-template-columns:1fr}.overlay{margin:10px}.brand{font-size:17px}.brand svg{width:26px}header{height:61px}header a{display:none}.overlay small{font-size:9px;letter-spacing:.5px}small{font-size:10px}#msg{min-height:0}#label{font-size:11px}}
+</style>
+<body>
+<header><div class="row brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="20" cy="20" rx="18" ry="9"/><ellipse cx="20" cy="20" rx="18" ry="9" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="9" transform="rotate(-60 20 20)"/><circle cx="20" cy="20" r="2" fill="currentColor"/></svg><div>Antti’s Brain <em>IV</em></div></div><nav><a href="https://github.com/anttiluode/AnttisBrain3/tree/main/iv">Methods</a><button id="guide">Field guide</button></nav></header>
+<main>
+<div class="intro split"><div><h1>The listening loop</h1><p>Three gates hold a memory. Can one returning wave tell you what happened first?</p></div><button id="inspect">Inspect gate matrices</button></div>
+<div class="deck">
+<div class="stage">
+<canvas id="loop" aria-label="Two wave packets travel in opposite directions through three rotation gates"></canvas>
+<div class="split overlay"><small id="phase">Waves in flight</small><select aria-label="Break the loop" id="cut"><option value="-1">Loop intact</option><option value="0">Cut gate 1</option><option value="1">Cut gate 2</option><option value="2">Cut gate 3</option></select></div>
+<div class="overlay row"><button id="play">Pause</button><input id="seek" aria-label="Wave time" type="range" min="0" max="150" value="0"><output id="tick">000/150</output></div>
+</div>
+<aside>
+<section><div class="split"><small>01 &nbsp; Write a history</small><select id="pair" aria-label="History pair"><option value="0">Two events</option><option value="1" selected>Six events</option></select></div>
+<div class="bar"><button id="left">AAABBB</button><button id="right">AABABB</button><button id="blind">Hide</button></div></section>
+<section><small>02 &nbsp; Probe the same memory</small>
+<div class="bar"><button id="plain" class="on">Ordinary</button><button id="twist">+ 90° turn</button></div>
+<p style="margin-top:10px" id="hint">Try the extra turn to separate the two histories.</p></section>
+<section><div class="split"><small>03 &nbsp; Return signal</small><span class="mono" id="label" style="color:#76f6d5">X　<span style="color:#ffb579">Y</span>　<span style="color:#baabff">Z</span></span></div>
+<canvas id="scope" aria-label="Three receiver components and shaded measurement window"></canvas>
+<div class="split"><div id="result" aria-live="polite"></div><small id="stamp"></small></div>
+<p id="msg"></p>
+<div class="bar"><button class="primary" id="send">↻ &nbsp; Send pulse</button><button id="reveal">Reveal</button></div></section>
+</aside></div>
+<div class="cards">
+<div class="card"><small>One or two gates</small><div class="num">50% <span>best possible</span></div><p>Each final snapshot occurs equally often under either order, even with two gates exposed.</p></div>
+<div class="card"><small>Two-event test</small><div class="num"><em>1,152 / 1,152</em></div><p>A signed return at one port reads AB versus BA across all starting frames without noise.</p></div>
+<div class="card"><small>Distinct rotations resolved</small><div class="num">17 → <em>24</em> <span>of 24</span></div><p>The second measurement uses a known turn. Different histories can still share a rotation.</p></div></div>
+</main>
+<dialog id="modal"><div class="split"><h2 id="heading"></h2><button id="close">Close</button></div><div id="copy"></div></dialog>
+
+<script>
+// Orthogonal signed permutations in column notation. -3 means minus the z axis.
+const Loop=(()=>{
+ const I=[1,2,3], A=[1,3,-2], B=[-3,2,1], N=96, gates=[16,48,80]
+ const mul=(a,b)=>b.map(i=>Math.sign(i)*a[Math.abs(i)-1])
+ const inv=a=>{let b=[];a.forEach((v,i)=>b[Math.abs(v)-1]=Math.sign(v)*(i+1));return b}
+ const group=[I],key=a=>a.join(',')
+ for(const g of group)for(const r of [A,B]){
+   const h=mul(r,g)
+   if(!group.some(x=>key(x)===key(h)))group.push(h)
+ }
+ const id=g=>group.findIndex(x=>key(x)===key(g))
+ const init=(p,q)=>[p,mul(q,inv(p)),inv(q)]
+ const product=([u,v,w])=>mul(w,mul(v,u))
+ // Only the first gate has a fixed input frame. No gate reads another's state.
+ function write([u,v,w],r){
+   const rotate=g=>mul(mul(r,g),inv(r))
+   return [mul(r,u),rotate(v),rotate(w)]
+ }
+ function encode(word,p,q,commute=false){
+   let state=init(p,q)
+   for(const c of word)state=write(state,c==='A'?A:commute?inv(A):B)
+   return state
+ }
+ function localAudit(){
+   const subsets=[[0],[1],[2],[0,1],[1,2],[0,2],[0,1,2]]
+   const counts=subsets.map(()=>new Map())
+   for(const p of group)for(const q of group)for(const [label,word] of ['AB','BA'].entries()){
+     let state=encode(word,p,q).map(id)
+     subsets.forEach((s,i)=>{
+       const k=s.map(j=>state[j]).join(','), n=counts[i].get(k)||[0,0]
+       n[label]++
+       counts[i].set(k,n)
+     })
+   }
+   return counts.map((m,i)=>({sites:subsets[i].map(j=>j+1).join('+'),states:m.size,
+     best:[...m.values()].reduce((s,n)=>s+Math.max(...n),0)/(2*group.length**2)}))
+ }
+ // Reciprocal 3-component spring chain. Initial x displacement splits both ways.
+ function wave(state,{axis=0,cut=-1,vector=null,twist=false}={}){
+   let x=new Float64Array(3*N),prev=x.slice(),next=x.slice(),t=0
+   const edges=Array(N).fill(I)
+   gates.forEach((j,k)=>edges[j]=state[k])
+   if(twist)edges[N-12]=A
+   for(let j=-10;j<=10;j++)for(let d=0;d<3;d++){
+     const v=vector||I.map((_,k)=>Number(k===axis))
+     const y=v
+     x[((j+N)%N)*3+d]=Math.exp(-j*j/10)*y[d]
+   }
+   prev.set(x)
+   function step(){
+     for(let i=0;i<3*N;i++)next[i]=x[i]+.998*(x[i]-prev[i])
+     for(let i=0;i<N;i++){
+       if(i===gates[cut])continue
+       const a=3*i,b=3*((i+1)%N),g=edges[i]
+       for(let h=0;h<3;h++){
+         const v=g[h],j=b+Math.abs(v)-1,s=v>0?1:-1
+         const force=.64*(x[j]-s*x[a+h])
+         next[j]-=force;next[a+h]+=s*force
+       }
+     }
+     ;[prev,x,next]=[x,next,prev];t++
+   }
+   return {step,get x(){return x},get t(){return t}}
+ }
+ const first=114,last=126
+ function measure(state,opts={},noise=()=>0){
+   const w=wave(state,opts)
+   let z=0
+   for(let t=1;t<=last;t++){
+     w.step()
+     if(t>=first)z+=w.x[2]+noise()
+   }
+   return z/(last-first+1)
+ }
+ return {I,A,B,N,gates,group,mul,inv,init,product,write,encode,id,localAudit,wave,measure,first,last}
+})()
+// Same launch each time. Optional analyzer sits outside its support.
+const Lab=(()=>{
+ const words=[['AB','BA'],['AAABBB','AABABB']]
+ const options=(twist=false,cut=-1)=>({vector:[1,2,3].map(x=>x/Math.sqrt(14)),twist,cut})
+ function read(state,twist=false,cut=-1){
+   const w=Loop.wave(state,options(twist,cut)),frames=[]
+   for(let i=0;i<=150;i++){frames.push(w.x.slice());w.step()}
+   return frames
+ }
+ function vector(frames){
+   return [0,1,2].map(j=>frames.slice(114,127).reduce((a,v)=>a+v[j]/13,0))
+ }
+ const dist=(x,y)=>Math.hypot(...x.map((v,j)=>v-y[j]))
+ function scan(state,twist=false,cut=-1){
+   const frames=read(state,twist,cut)
+   return {frames,v:vector(frames)}
+ }
+ function templates(pair,twist){
+   return words[pair].map(word=>scan(Loop.encode(word,Loop.I,Loop.I),twist).v)
+ }
+ function decide(v,refs){
+   const d=refs.map(x=>dist(x,v))
+   return Math.abs(d[0]-d[1])<1e-8||Math.min(...d)>1e-6?-1:Number(d[1]<d[0])
+ }
+ return {scan,words,templates,decide,dist}
+})()
+
+// VIEW
+const $=id=>document.getElementById(id),C=$('loop'),S=$('scope'),g=C.getContext('2d'),s=S.getContext('2d')
+const {PI,cos,sin,hypot}=Math,T=2*PI,colors=['#76f6d5','#ffb579','#baabff']
+let pair=1,choice=0,hidden=false,state,twisted=false,scan,refs,t=0,running=true,last=performance.now(),elapsed=0
+function random(n){
+ const buf=new Uint32Array(1)
+ do{crypto.getRandomValues(buf)}while(buf[0]>=Math.floor(2**32/n)*n)
+ return buf[0]%n
+}
+function write(i,blind=false){
+ choice=i;hidden=blind
+ const G=Loop.group
+ state=Loop.encode(Lab.words[pair][i],G[random(24)],G[random(24)])
+ start()
+}
+function start(){
+ scan=Lab.scan(state,twisted,+$('cut').value)
+ refs=Lab.templates(pair,twisted)
+ elapsed=t=0;running=true;last=performance.now()
+ sync()
+}
+function sync(){
+ const words=Lab.words[pair]
+ ;['left','right'].forEach((id,i)=>{
+   $(id).textContent=words[i];$(id).classList.toggle('on',!hidden&&i===choice)
+ })
+ $('blind').classList.toggle('on',hidden)
+ $('blind').textContent=hidden?'Shuffle':'Blind'
+ $('reveal').textContent=hidden?'Reveal':'Randomize'
+ $('plain').classList.toggle('on',!twisted);$('twist').classList.toggle('on',twisted)
+ $('hint').textContent=+$('cut').value>=0?'A cut reflects the wave. The full loop is unavailable.':
+   !pair?'A and B turn around different axes. Compare the order.':twisted?'The extra turn changes how the probe reads the loop.':'Try the extra turn to separate the two histories.'
+ update()
+}
+function update(){
+ $('play').textContent=running?'Pause':t===150?'Replay':'Play'
+ $('tick').textContent=String(t).padStart(3,'0')+'/150'
+ $('seek').value=t
+ $('phase').textContent=t<114?'Waves in flight':t<=126?'Sampling return':'Read complete'
+ const cut=+$('cut').value>=0,guess=Lab.decide(scan.v,refs),finished=t>=126
+ $('result').textContent=!finished?'Listening…':cut?'Loop broken':guess<0?'Same echo':Lab.words[pair][guess]
+ $('stamp').textContent=finished?(cut?'Cut':guess<0?'Ambiguous':'Decoded'):'Tick '+t
+ $('msg').textContent=!finished?'The receiver averages three components over ticks 114–126.':cut?'Reconnect the gate to read the complete history pair.':guess<0?'Both candidates match. Add the quarter-turn and send the same pulse again.':'Only one of the two predicted returns matches this signal.'
+}
+$('left').onclick=()=>write(0);$('right').onclick=()=>write(1);$('blind').onclick=()=>write(random(2),true)
+$('pair').onchange=()=>{pair=+$('pair').value;twisted=false;$('cut').value=-1;write(0)}
+$('reveal').onclick=()=>{if(hidden){hidden=false;sync()}else write(random(2),true)}
+$('cut').onchange=$('send').onclick=start
+$('plain').onclick=()=>{twisted=false;start()};$('twist').onclick=()=>{twisted=true;start()}
+$('seek').oninput=()=>{running=false;elapsed=t=+$('seek').value;update()}
+$('play').onclick=()=>{if(t===150)start();else{running=!running;update()}}
+function show(title,html){$('heading').textContent=title;$('copy').innerHTML=html;$('modal').showModal()}
+$('close').onclick=()=>$('modal').close()
+$('guide').onclick=()=>show('How to listen',`
+<p>Start with Six events. Choose either history. A and B are quarter-turns about X and Y. Both histories give the same ordinary echo. Click <em>+ 90° turn</em> to insert an extra rotation on the return path without rewriting memory.</p>
+<p>Blind picks a fresh hidden history. Reveal shows what was written. Change the probe or cut a gate to replay the same state. Selecting either history writes fresh random frames.</p>
+<p>Each glowing gate stores one rotation. A pulse launches in both directions from the port. The three ribbons show the signed field components and their brightness tracks displacement. Drag the slider to inspect any tick. The shaded interval is the readout window.</p>
+<p>The decoder compares the return to two calculated templates. The counts below are fixed benchmark results. Privacy applies only to final gate snapshots before probing. An observer watching the write can learn the order.</p>`)
+$('inspect').onclick=()=>{
+ const fmt=g=>[1,2,3].map(i=>g.map(v=>v===i?' 1':v===-i?'−1':' 0').join(' ')).join('\n')
+ show('Stored rotations','<p>Columns give the new directions of X, Y and Z. These three snapshots together determine the loop. The reader uses only the return waveform.</p><div id="matrix">'+state.map((a,i)=>'GATE 0'+(i+1)+'\n'+fmt(a)).join('\n\n')+'</div><p>Random frames change with each new write. The probe and the extra turn leave these matrices intact.</p>')
+}
+function size(c,ctx){
+ const d=Math.min(2,devicePixelRatio),w=c.clientWidth,h=c.clientHeight
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.scale(d,d)}
+ ctx.clearRect(0,0,w,h)
+ return [w,h]
+}
+function path(ctx,pts,color,width=1){
+ ctx.beginPath();for(let [x,y] of pts)ctx.lineTo(x,y)
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+}
+function circle(x,y,r,c,fill=true){
+ g.beginPath();g.arc(x,y,r,0,T)
+ if(fill){g.fillStyle=c;g.fill()}else{g.strokeStyle=c;g.lineWidth=1;g.stroke()}
+}
+function glow(x,y,r,c){
+ let grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,c);grad.addColorStop(1,c.slice(0,7)+'00');circle(x,y,r,grad)
+}
+function text(str,x,y,c='#a7c0d3',px=11){
+ g.fillStyle=c;g.textAlign='center';g.font='500 '+px+'px monospace';g.fillText(str,x,y)
+}
+function draw(){
+ const [w,h]=size(C,g),R=Math.min(w*.33,(h-93)/2.55),f=scan.frames[t],cut=+$('cut').value
+ g.save();g.translate(w/2,h/2)
+ const point=(i,r=R)=>[sin(T*i/96)*r,-cos(T*i/96)*r]
+ for(let i=0;i<800;i++)circle((i*.618034%1-.5)*w,(sin(i*25.8)*.5)*h,.45+(i%13)/27,'#accded36')
+ for(const r of [.69,.84,.96,1.04,1.16])circle(0,0,r*R,'#638eac30',false)
+ for(let i=0;i<96;i++){
+   path(g,[point(i,R*1.12),point(i,R*(i%4?1.14:1.17))],'#94c1df68')
+   const e=hypot(...f.slice(3*i,3*i+3))
+   if(e>.001)glow(...point(i),R*(.1+.18*e),'#68f3de60')
+   circle(...point(i),1.1+3*e,'#dcfffb')
+ }
+ for(let d=0;d<3;d++)for(let k=-3;k<=3;k++){
+   let pts=[]
+   for(let i=0;i<=96;i++){
+     if(i&&i-1===Loop.gates[cut]){path(g,pts,colors[d]+'ac');pts=[]}
+     const v=f[3*(i%96)+d]
+     pts.push(point(i,R*(1+.033*(d-1)+.36*v+.006*k+.009*k*sin(i*.27+d))))
+   }
+   path(g,pts,colors[d]+(k?'37':'ff'),k?.75:1.8)
+ }
+ for(let j=0;j<3;j++){
+   const i=Loop.gates[j]+.5,[x,y]=point(i),r=R*.145,c=j===cut?'#ff756f':colors[j]
+   glow(x,y,2.1*r,c+'84');circle(x,y,r,'#0b1828');circle(x,y,r,c,false)
+   g.save();g.translate(x,y)
+   for(let k=0;k<3;k++){
+     g.beginPath();g.ellipse(0,0,r*.78,r*.32,PI*k/3,0,T);g.strokeStyle=c;g.stroke()
+   }
+   g.restore();circle(x,y,2,c)
+   const [a,b]=point(i,R*(j===1?.73:1.32))
+   text(cut===j?'CUT':'G'+(j+1),a,b+3,c)
+ }
+ glow(0,-R,23,'#ffffffaa');circle(0,-R,6,'#edffff');text('PORT',0,-R-18,'#d7e8ef')
+ if(twisted){const [x,y]=point(84.5);circle(x,y,7,'#ffb579');text('+90°',x-24,y-10,'#ffb579')}
+ text(hidden?'HIDDEN':Lab.words[pair][choice],0,1,'#e3f7ff',Math.min(31,R*.19))
+ text('W R I T T E N',0,20,'#88a4bb',9)
+ g.restore()
+ const [a,b]=size(S,s),x=i=>a*(i-90)/60
+ s.fillStyle='#78f3d414';s.fillRect(x(114),0,x(127)-x(114),b)
+ for(let i=90;i<=150;i+=6)path(s,[[x(i),0],[x(i),b]],'#273747')
+ path(s,[[0,b/2],[a,b/2]],'#617185')
+ for(let j=0;j<3;j++){
+   const pts=[]
+   for(let i=90;i<=t;i++)pts.push([x(i),b*(.5-scan.frames[i][j]*.51)])
+   path(s,pts,colors[j],2)
+ }
+ if(t>=90)path(s,[[x(t),0],[x(t),b]],'#d2f3ff88')
+ else{ s.fillStyle='#92a9be';s.font='12px monospace';s.fillText('Waiting for tick 90',9,29) }
+}
+function frame(now){
+ if(running&&!$('modal').open){
+   elapsed=Math.min(150,elapsed+(now-last)*.037)
+   if(t!==Math.floor(elapsed)){t=Math.floor(elapsed);if(t===150)running=false;update();draw()}
+ }
+ last=now;requestAnimationFrame(frame)
+}
+write(0)
+new ResizeObserver(draw).observe(C)
+new MutationObserver(draw).observe($('tick'),{childList:true})
+draw();requestAnimationFrame(frame)
+
+</script>
+</body></html>
