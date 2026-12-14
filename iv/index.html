@@ -286,7 +286,7 @@ function draw(){
 }
 function frame(now){
  if(running&&!$('modal').open){
-   elapsed=Math.min(150,elapsed+(now-last)*.037)
+   elapsed=Math.min(150,elapsed+Math.max(0,now-last)*.037)
    if(t!==Math.floor(elapsed)){t=Math.floor(elapsed);if(t===150)running=false;update();draw()}
  }
  last=now;requestAnimationFrame(frame)
